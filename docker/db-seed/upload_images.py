@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Upload sample profile images to MinIO and link them to g2p_register_individuals.
+"""Upload sample profile images to the object store and link them to g2p_register_individuals.
 
 Images are stored under openg2p-data/demography/images/IND-XXXX.jpg.
-Each image is uploaded under the same filename to a MinIO bucket and the
+Each image is uploaded under the same filename to an object store bucket and the
 corresponding row in g2p_register_individuals is updated with
 record_image_document_id = filename.
 """
@@ -28,10 +28,10 @@ def main() -> None:
         os.environ.get("IMAGES_DIR", "/openg2p-data/demography/images")
     )
     bucket_name = env("IMAGE_BUCKET_NAME", "registrant-photos")
-    endpoint = env("MINIO_ENDPOINT")
-    access_key = env("MINIO_ACCESS_KEY")
-    secret_key = env("MINIO_SECRET_KEY")
-    secure = os.environ.get("MINIO_SECURE", "false").lower() in ("1", "true", "yes")
+    endpoint = env("S3_ENDPOINT")
+    access_key = env("S3_ACCESS_KEY")
+    secret_key = env("S3_SECRET_KEY")
+    secure = os.environ.get("S3_SECURE", "false").lower() in ("1", "true", "yes")
 
     if not images_dir.is_dir():
         print(f"[upload-images] Images directory not found: {images_dir}", file=sys.stderr)
@@ -45,7 +45,7 @@ def main() -> None:
     client = Minio(endpoint, access_key=access_key, secret_key=secret_key, secure=secure)
     if not client.bucket_exists(bucket_name):
         client.make_bucket(bucket_name)
-        print(f"[upload-images] Created MinIO bucket: {bucket_name}")
+        print(f"[upload-images] Created bucket: {bucket_name}")
 
     print(
         f"[upload-images] Uploading {len(image_files)} image(s) to s3://{bucket_name}/ …"
